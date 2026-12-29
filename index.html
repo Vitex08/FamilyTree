@@ -292,7 +292,7 @@ $("all").onclick = () => { if (leaving()) return; let s = ""; $("items").textCon
 $("back").onclick = $("again").onclick = () => ask(at);
 $("goW").onclick = () => { $("go").click(); if (view === "ask") { $("txt").focus(); $("txt").scrollIntoView({ block: "center" }) } };
 $("go").onclick = () => { const n = $("name").value.trim(); $("nameErr").hidden = !!n; if (!n) return $("name").focus(); save("name", n); ask(Math.min(load("at", 0), Q.length - 1)) };
-$("name").onkeydown = e => e.key === "Enter" && $("go").click();
+$("name").onkeydown = e => { if (e.key === "Enter") $("go").click() };
 $("cSend").onclick = async e => { const c = { strom: $("c1").checked, jmeno: $("c2").checked, sirsi: $("c3").checked }; save("c", c); e.target.disabled = true;
   const ok = await send({ typ: "souhlas", souhlas: c }); e.target.disabled = false;
   $("cMsg").className = ok ? "ok" : "err"; $("cMsg").textContent = ok ? "✓ Odesláno. Kdykoli to můžete změnit a odeslat znovu." : "Teď se to nepodařilo odeslat. Zkuste to později tlačítkem dole." };
