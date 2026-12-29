@@ -13,7 +13,14 @@ h1{font-size:clamp(38px,8vw,56px)}h2{font-size:clamp(29px,6vw,40px)}
 p{margin:.6em 0}
 .top{background:var(--au);color:#f6edf8}
 .in{max-width:760px;margin:0 auto;padding:20px max(20px,4vw)}
-.hero .in{padding-block:clamp(36px,9vw,72px)}
+.hero .in{padding-block:clamp(20px,4vw,34px) clamp(26px,5vw,44px)}
+.pic{height:clamp(170px,34vw,330px);overflow:hidden;background:#2a1533}.pic svg{display:block;width:100%;height:100%}@media(min-width:900px){.pic svg{width:880px;margin:auto}}
+.go{display:flex;flex-wrap:wrap;gap:12px;margin-top:18px}.go button{flex:1 1 230px;min-height:76px;font-size:23px;font-weight:600}
+.mic::before{content:"";width:20px;height:20px;border-radius:50%;background:#fff;flex:none}
+.hint{background:#fff1cf;color:#3d2a00;border-radius:12px;padding:12px 16px;margin:16px 0 0}
+.lvl{height:10px;border-radius:5px;background:#e6d9ea;overflow:hidden;margin:8px 0}.lvl i{display:block;height:100%;width:0;background:#e0295c}
+.live{min-height:3em;margin:.3em 0 0}.panel textarea{min-height:110px}
+@media(prefers-reduced-motion:no-preference){.rec.on::before{animation:p 1.2s infinite}@keyframes p{50%{opacity:.25}}}
 .bar{display:flex;gap:14px;align-items:center;justify-content:space-between;padding-block:10px;font-size:18px}
 .line{height:6px;background:#59396a}.line i{display:block;height:100%;background:#ff9aa6}
 button,input,textarea{font:inherit;color:inherit}
@@ -43,24 +50,27 @@ audio{width:100%;margin:6px 0}
 <div id="wait" class="in"><p>Načítám otázky…</p></div>
 
 <main id="start" hidden>
- <div class="top hero"><div class="in"><h1>Rodinné vzpomínky</h1>
- <p>Vít sestavuje rodokmen. K jménům a datům chybí to nejcennější: co si pamatujete vy.</p></div></div>
+ <div class="pic" id="pic0"></div><div class="top hero"><div class="in"><h1>Rodinné vzpomínky</h1>
+ <p>Jména a data najde Vít v matrikách. Jak se u babičky smálo, co se vařilo a co se šeptalo, víte jen vy.</p></div></div>
  <div class="in">
- <p>U každé otázky můžete odpověď <b>namluvit</b>, nebo <b>napsat</b>. Vynechte, co chcete, a kdykoli se vraťte. Jistí si být nemusíte, stačí „myslím“ nebo „říkala to babička“.</p>
+ <p><b>Stačí jedna vzpomínka.</b> Vyberte si otázku a mluvte, jako byste seděli u kafe. Nebo pište. Co nevíte, přeskočte.</p>
  <label class="t" for="name">Jak se jmenujete?</label><input type="text" id="name" maxlength="80" autocomplete="name">
  <p id="nameErr" class="err" role="alert" hidden>Napište prosím své jméno, ať Vít ví, čí vzpomínka to je.</p>
- <button class="main" id="go" style="width:100%;margin-top:18px">Začít</button>
- <p class="dim">Odpovědi dostane jen Vít. Ostatní příbuzní je na této stránce neuvidí. Uloží se na Vítův Disk Google a do e-mailu a s přepisem a tříděním pomáhá umělá inteligence Claude. Co se smí objevit v rodokmenu, určíte na konci. Bez vašeho svolení se tam nedostane nic.</p>
+ <div class="go"><button class="main mic" id="go">Chci vyprávět</button><button id="goW">Chci psát</button></div>
+ <p class="dim">Odpovědi dostane jen Vít. Ostatní příbuzní je na této stránce neuvidí. Uloží se na Vítův Disk Google a do e-mailu a s přepisem a tříděním pomáhá umělá inteligence Claude. V Chromu na počítači vidíte přepis hned při mluvení, hlas k tomu zpracuje Google. Co se smí objevit v rodokmenu, určíte na konci. Bez vašeho svolení se tam nedostane nic.</p>
  </div></main>
 
 <main id="ask" hidden>
- <div class="top"><div class="in bar"><span id="pos"></span><button id="all">Všechny otázky</button></div><div class="line"><i id="prog"></i></div></div>
+ <div class="top"><div class="in bar"><span id="pos"></span><button id="all">Všechny otázky</button></div><div class="line"><i id="prog"></i></div></div><div class="pic" id="pic1"></div>
  <div class="in">
- <p class="dim" id="sec"></p><h2 id="q" tabindex="-1"></h2>
+ <p class="dim" id="sec"></p><h2 id="q" tabindex="-1"></h2><p class="hint" id="hint"></p>
  <p id="sent" class="ok" hidden>✓ Odpověď už Vít má. Můžete přidat další.</p>
  <button class="main rec" id="rec">Namluvit odpověď</button>
  <p id="recMsg" class="dim" role="status">Klepněte a mluvte. Až skončíte, klepněte znovu.</p>
+ <div id="liveBox" class="panel" hidden><b>Slyším vás</b><div class="lvl"><i id="lvl"></i></div><p id="live" class="live" lang="cs"></p></div>
  <div id="clip" class="panel" hidden><b id="clipT"></b><audio id="play" controls></audio>
+  <div id="trBox" hidden><label class="t" for="tr">Přepis. Můžete ho opravit.</label><textarea id="tr" maxlength="20000"></textarea></div>
+  <p id="trNo" class="dim">Přepis nahrávky uděláme po odeslání.</p>
   <div class="row"><button class="main" id="clipSend">Odeslat nahrávku</button><button id="clipDel">Smazat</button></div></div>
  <label class="t" for="txt">Nebo odpověď napište</label><textarea id="txt" maxlength="20000"></textarea>
  <button class="main" id="txtSend" style="width:100%;margin-top:12px" disabled>Odeslat text</button>
@@ -70,12 +80,13 @@ audio{width:100%;margin:6px 0}
   <div class="row"><button class="main" id="picSend">Odeslat fotku</button><button id="picDel">Nechat být</button></div></div>
  <p id="msg" role="status"></p>
  <div class="row"><button id="prev">Zpět</button><button id="next">Další otázka</button></div>
+ <button id="stop" style="width:100%">Pro dnešek stačí</button>
  </div></main>
 
 <main id="menu" hidden><div class="top"><div class="in bar"><span>Všechny otázky</span><button id="back">Zpět</button></div></div>
  <div class="in list"><div id="items"></div></div></main>
 
-<main id="end" hidden><div class="top"><div class="in"><h2>Děkujeme</h2><p id="endN"></p></div></div>
+<main id="end" hidden><div class="pic" id="pic2"></div><div class="top"><div class="in"><h2>Děkujeme</h2><p id="endN"></p></div></div>
  <div class="in"><p>Ještě prosím zaškrtněte, co se vzpomínkami smíme udělat. Co nezaškrtnete, to neuděláme.</p>
  <label class="chk"><input type="checkbox" id="c1"><span>Moje vzpomínky smí být v rodinném stromu.</span></label>
  <label class="chk"><input type="checkbox" id="c2"><span>Smí u nich být moje jméno.</span></label>
@@ -96,6 +107,54 @@ const key = (location.hash.match(/k=([\w-]+)/) || [])[1] || "";
 const mem = {};
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem("rv:" + k)) ?? d } catch { return mem[k] ?? d } };
 const save = (k, v) => { mem[k] = v; try { localStorage.setItem("rv:" + k, JSON.stringify(v)) } catch {} };
+const R = (x, y, w, h, f, r = 0) => '<rect x="' + [x, '" y="' + y, '" width="' + w, '" height="' + h, '" rx="' + r, '" fill="' + f].join("") + '"/>';
+const C = (x, y, r, f) => '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + f + '"/>';
+const D = (d, f, s, w = 5) => '<path d="' + d + '" fill="' + (f || "none") + '"' + (s ? ' stroke="' + s + '" stroke-width="' + w + '" stroke-linecap="round" stroke-linejoin="round"' : "") + "/>";
+const at2 = (x, y, k, s) => '<g transform="translate(' + x + " " + y + ") scale(" + k + ')">' + s + "</g>";
+// clovek na fotografii: kabat, vlasy, druh ucesu
+const man = (x, y, k, coat, hair, kind) => at2(x, y, k, D("M-34 60Q-34 22 0 22Q34 22 34 60Z", coat) + R(-7, 8, 14, 20, "#e8b48f") + (kind === "w" ? D("M-23 14Q-30 -28 0 -28Q30 -28 23 14Z", hair) : "") + C(0, -4, 18, "#f3c6a2")
+  + (kind === "h" ? R(-28, -20, 56, 6, hair, 3) + D("M-17 -18L-14 -36H14L17 -18Z", hair) : D("M-19 -6Q-18 -27 0 -26Q18 -27 19 -6Q8 -17 -19 -6Z", hair)) + (kind === "s" ? D("M-23 10Q-30 -30 0 -30Q30 -30 23 10L14 16Q24 -16 0 -18Q-24 -16 -14 16Z", hair) : "")
+  + D("M-6 4Q0 9 6 4", "", "#8a4a3a", 2) + C(-6, -4, 1.8, "#3a2030") + C(6, -4, 1.8, "#3a2030"));
+const frame = (x, y, w, h, bg, inside) => R(x - 9, y - 9, w + 18, h + 18, "#d99a34", 4) + R(x - 3, y - 3, w + 6, h + 6, "#fff3dc") + '<svg x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '">' + R(0, 0, w, h, bg) + inside + "</svg>";
+const steam = (x, y) => D("M" + x + " " + y + "q-10 -14 0 -28t0 -28", "", "#fff3dc", 4) + D("M" + (x + 18) + " " + y + "q-10 -14 0 -28t0 -28", "", "#fff3dc", 4);
+const cup = (x, y, f) => D("M" + (x + 44) + " " + (y + 10) + "q26 -2 20 18t-26 12", "", f, 7) + D("M" + x + " " + y + "h50q0 46 -25 46t-25 -46Z", f) + R(x - 12, y + 46, 74, 6, "#fff3dc", 3);
+const ART = {
+  start: R(0, 0, 800, 300, "#c2375d") + [60, 160, 260, 360, 460, 560, 660, 760].map(x => R(x, 0, 26, 300, "#b52c52")).join("") + R(0, 238, 800, 62, "#5a2f1c") + R(0, 232, 800, 12, "#8a4c2a")
+    + frame(248, 40, 120, 128, "#e9d3b0", man(60, 84, 1.25, "#33405f", "#2b1c18", "h")) + frame(408, 26, 150, 104, "#d9c3a4", man(48, 64, .9, "#7b2f45", "#5a3320", "w") + man(102, 62, .95, "#3e4a3a", "#20150f"))
+    + frame(420, 158, 62, 56, "#efdcbc", man(31, 36, .6, "#f2b54a", "#8a5a2a")) + C(640, 104, 96, "#d4577a") + D("M590 116L612 50H668L690 116Z", "#ffd98a") + R(636, 116, 8, 104, "#ffe9bd") + D("M606 232Q640 206 674 232Z", "#ffe9bd")
+    + R(60, 128, 150, 104, "#8f5a2f", 14) + R(74, 142, 80, 76, "#e7c993", 6) + [152, 164, 176, 188, 200].map(y => R(80, y, 68, 4, "#a8773f")).join("") + C(182, 160, 14, "#ffe3a6") + C(182, 200, 9, "#3b2114") + cup(520, 186, "#3f8f8b") + steam(536, 176),
+  dum: R(0, 0, 800, 300, "#ffcf77") + C(650, 84, 42, "#fff0c4") + D("M0 210Q180 130 380 200T800 176V300H0Z", "#e59a4b") + D("M0 252Q260 214 800 246V300H0Z", "#7c8f3c") + R(270, 130, 230, 118, "#fff3dc") + D("M250 136L300 66H470L520 136Z", "#b8323f") + R(420, 50, 24, 48, "#7d2430") + steam(424, 44)
+    + R(364, 176, 44, 72, "#6a3b22", 3) + [296, 436].map(x => R(x, 162, 42, 42, "#7a4a2b", 2) + R(x + 5, 167, 14, 32, "#bfe3e6") + R(x + 23, 167, 14, 32, "#bfe3e6") + R(x - 3, 203, 48, 8, "#c92a55", 3)).join("") + R(120, 150, 16, 100, "#6a3b22") + C(128, 122, 52, "#56752f") + C(94, 146, 32, "#658638") + C(162, 146, 32, "#4c6929") + [[108, 110], [146, 126], [122, 146], [90, 146], [164, 150]].map(p => C(p[0], p[1], 7, "#d6313f")).join("")
+    + [560, 596, 632, 668, 704, 740, 776].map(x => D("M" + x + " 262V214l9 -10l9 10V262Z", "#fff3dc")).join("") + R(550, 226, 250, 7, "#fff3dc"),
+  kuchyn: R(0, 0, 800, 300, "#3f8f8b") + R(500, 20, 170, 140, "#fff3dc", 4) + R(510, 30, 70, 120, "#a9dbe8") + R(590, 30, 70, 120, "#a9dbe8") + D("M500 20Q520 100 490 160V20ZM670 20Q650 100 680 160V20Z", "#e0405f") + R(40, 66, 260, 10, "#7a4a2b") + [[60, "#c92a55"], [116, "#f2b54a"], [172, "#fff3dc"], [228, "#e0405f"]].map(p => R(p[0], 26, 40, 40, p[1], 5) + R(p[0] + 5, 18, 30, 9, "#5a2f1c", 3)).join("")
+    + R(0, 226, 800, 74, "#fff3dc") + [...Array(20).keys()].map(i => R(i * 40, 226, 20, 74, "#e0405f")).join("") + R(0, 262, 800, 16, "#c92a55") + D("M322 226Q318 158 392 156T464 226Z", "#a5622c") + D("M322 176Q392 130 462 176Q440 168 424 190Q408 166 392 190Q374 166 358 190Q346 168 322 176Z", "#fffaf0") + R(300, 222, 186, 9, "#fffaf0", 4)
+    + D("M130 226L142 136H208L220 226Z", "#fffaf0") + D("M214 156Q250 150 234 192T218 206M138 160L108 142", "", "#fffaf0", 10) + D("M146 134Q175 104 204 134Z", "#e0405f") + C(175, 112, 7, "#f2b54a") + D("M150 182q12 -14 25 0t25 0", "", "#3f6fa8", 5) + cup(540, 180, "#f2b54a") + steam(556, 168) + cup(656, 180, "#e0405f") + steam(672, 168),
+  okno: R(0, 0, 800, 300, "#33466f") + R(250, 24, 250, 196, "#fff3dc", 4) + R(262, 36, 108, 172, "#17233f") + R(380, 36, 108, 172, "#17233f") + C(436, 84, 26, "#ffe3a6") + [[290, 70], [330, 110], [300, 150], [350, 60], [410, 150], [466, 130]].map(p => C(p[0], p[1], 3, "#ffe3a6")).join("") + D("M262 208V176l30 -24 26 20 22 -16 30 22v30ZM380 208V182l34 -26 30 22 44 -20v50Z", "#0f182e")
+    + D("M236 14H336Q320 130 250 214H236ZM514 14H414Q430 130 500 214H514Z", "#8f3350") + R(222, 8, 306, 10, "#d99a34", 5) + R(0, 236, 800, 64, "#5a2f1c") + R(0, 230, 800, 10, "#8a4c2a") + C(640, 128, 92, "#435a88") + C(640, 128, 60, "#5a72a3") + R(622, 158, 36, 74, "#fff3dc", 4) + D("M640 158V146", "", "#2b1c18", 4) + D("M640 148Q618 130 640 98Q662 130 640 148Z", "#ffb02e") + D("M640 146Q630 134 640 120Q650 134 640 146Z", "#fff3dc") + R(598, 230, 84, 10, "#d99a34", 5)
+    + at2(60, 206, 1, '<g transform="rotate(-4)">' + R(0, 0, 140, 34, "#e7c993", 3) + R(6, -8, 130, 12, "#fff3dc", 3) + R(-4, 12, 146, 10, "#fff3dc", 3) + D("M66 -8V34", "", "#c92a55", 7) + "</g>") + C(130, 108, 50, "#d99a34") + C(130, 108, 41, "#fff3dc") + D("M130 108V80M130 108L150 120", "", "#2a1533", 6) + C(130, 108, 5, "#c92a55") + [[130, 73], [165, 108], [130, 143], [95, 108]].map(p => C(p[0], p[1], 3.5, "#2a1533")).join(""),
+  lide: R(0, 0, 800, 300, "#6b3a78") + [...Array(14).keys()].map(i => C(30 + i * 58, i % 2 ? 60 : 180, 5, "#83508f") + C(30 + i * 58, i % 2 ? 250 : 120, 5, "#83508f")).join("") + frame(50, 60, 116, 150, "#e9d3b0", man(58, 98, 1.3, "#33405f", "#231713", "h")) + frame(206, 34, 100, 100, "#dcc39b", man(50, 66, 1, "#c92a55", "#8a5a2a", "s")) + frame(206, 172, 100, 86, "#efdcbc", man(50, 56, .85, "#3f8f8b", "#2b1c18"))
+    + frame(348, 58, 216, 156, "#e2c9a0", man(50, 92, 1.05, "#2f3a33", "#231713") + man(166, 92, 1.05, "#7b2f45", "#5a3320", "w") + man(108, 116, .85, "#fff3dc", "#a5622c")) + frame(606, 40, 88, 108, "#dcc39b", man(44, 68, 1, "#5a4a78", "#e9e2da", "w")) + frame(720, 92, 60, 74, "#efdcbc", man(30, 48, .65, "#f2b54a", "#5a3320", "s")) + frame(606, 186, 88, 74, "#fff3dc", D("M31 28Q32 15 45 15Q60 17 56 31Q53 38 44 42V48", "", "#c92a55", 8) + C(44, 61, 5, "#c92a55")),
+  fotky: R(0, 0, 800, 300, "#f0a63c") + R(0, 214, 800, 86, "#7a3f22") + R(0, 208, 800, 10, "#9c5630") + D("M250 236L400 214L550 236V262L400 246L250 262Z", "#4a2132") + D("M262 232Q330 196 400 220V240Q330 218 262 250Z", "#fff3dc") + D("M538 232Q470 196 400 220V240Q470 218 538 250Z", "#fffaf0")
+    + at2(292, 84, 1, '<g transform="rotate(-9)">' + frame(0, 0, 92, 84, "#dcc39b", man(28, 54, .7, "#33405f", "#231713", "h") + man(64, 54, .7, "#c92a55", "#5a3320", "w")) + "</g>") + at2(424, 66, 1, '<g transform="rotate(7)">' + frame(0, 0, 100, 90, "#bcd9d3", D("M0 62Q40 34 100 60V90H0Z", "#7c8f3c") + R(36, 36, 36, 30, "#fff3dc") + D("M30 38L54 18L78 38Z", "#b8323f")) + "</g>")
+    + R(60, 122, 170, 104, "#2a1a24", 12) + R(60, 144, 170, 50, "#6b4a56") + R(110, 104, 66, 24, "#2a1a24", 5) + C(145, 172, 40, "#d9d2cc") + C(145, 172, 31, "#1c1422") + C(145, 172, 17, "#3f6fa8") + C(138, 165, 6, "#d9ecf5") + R(74, 130, 24, 9, "#ffe3a6", 2) + C(208, 116, 8, "#e0405f")
+    + at2(596, 150, 1, '<g transform="rotate(-6)">' + R(0, 10, 150, 88, "#fff3dc", 3) + D("M0 12L75 62L150 12", "", "#d8b98a", 4) + R(116, 20, 24, 28, "#c92a55") + "</g>") + D("M640 246h110v14h-110Z", "#e7c993") + D("M640 252h110M682 240v22", "", "#e0405f", 5)
+};
+const SEC = { "O vás": ["dum", "Bydleli jsme v domě, kde…"], "Rodiče a prarodiče": ["kuchyn", "Když se řekne babička, vybavím si…"], "Dějiny, jak je zažila rodina": ["okno", "U nás se říkalo, že tenkrát…"],
+  "Lidé, na které se ptáme": ["lide", "Pamatuju si, jak jednou…"], "Fotky, věci a historky": ["fotky", "Máme doma jednu věc, která…"] };
+const draw = (id, k) => { $(id).innerHTML = '<svg viewBox="0 0 800 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' + ART[k] + "</svg>" };
+draw("pic0", "start"); draw("pic2", "lide");
+// Prubezny prepis jen v Chromu a Edgi na pocitaci: v telefonu by se rozpoznavani a nahravani praly o mikrofon.
+const Speech = navigator.userAgentData && !navigator.userAgentData.mobile && (window.SpeechRecognition || window.webkitSpeechRecognition);
+function listen() {
+  let text = "", on = true, r; if (!Speech) return { stop: () => "" };
+  const start = () => { try { r = new Speech(); r.lang = "cs-CZ"; r.continuous = true; r.interimResults = true; let part = "";
+    r.onresult = e => { part = ""; for (let i = e.resultIndex; i < e.results.length; i++) { const t = e.results[i][0].transcript.trim(); if (e.results[i].isFinal) text += (text ? " " : "") + t; else part += " " + t } keep = part; $("live").textContent = text + part };
+    r.onerror = e => { if (e.error !== "no-speech") on = false }; r.onend = () => { text += keep; keep = ""; if (on) setTimeout(() => on && start(), 250) }; r.start() } catch { on = false } };
+  let keep = ""; start();
+  return { stop: () => { on = false; const t = (text + keep).trim(); try { r.abort() } catch {} return t } };
+}
+function meter(stream) { try { const a = new (window.AudioContext || window.webkitAudioContext)(), n = a.createAnalyser(), b = new Uint8Array(256); n.fftSize = 512; a.createMediaStreamSource(stream).connect(n);
+  const t = setInterval(() => { n.getByteTimeDomainData(b); $("lvl").style.width = Math.min(100, Math.max(...b.map(v => Math.abs(v - 128))) * 2) + "%" }, 100); return () => { clearInterval(t); a.close().catch(() => {}) } } catch { return () => {} } }
 let Q = [], at = 0, view = "", clip = null, pic = null, recorder = null, busy = false;
 const sent = load("sent", {}), drafts = load("drafts", {});
 
@@ -153,6 +212,7 @@ function leaving() {
 function ask(i) {
   at = i; save("at", i); const x = Q[i]; show("ask");
   $("pos").textContent = "Otázka " + (i + 1) + " z " + Q.length; $("prog").style.width = (i + 1) / Q.length * 100 + "%";
+  const look = SEC[x.sekce] || ["lide", "Pamatuju si, že…"]; draw("pic1", look[0]); $("hint").textContent = "Nevíte, jak začít? Třeba: „" + look[1] + "“";
   $("sec").textContent = x.sekce + (x.pozn ? ". " + x.pozn : ""); $("q").textContent = x.text;
   $("txt").value = drafts[x.id] || ""; $("txtSend").disabled = !$("txt").value.trim();
   $("prev").disabled = !i; $("next").textContent = i === Q.length - 1 ? "Dokončit" : "Další otázka";
@@ -167,7 +227,7 @@ async function record() {
   if (clip) { say("Nejdřív odešlete nebo smažte předchozí nahrávku.", "err"); return }
   if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) { recIdle(noMic); return }
   $("rec").disabled = true; $("recMsg").textContent = "Zapínám mikrofon. Pokud se telefon zeptá, povolte ho."; say("");
-  let stream, lock, timer;
+  let stream, lock, timer, ear, unmeter;
   try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }) }
   catch (e) { recIdle(e.name === "NotFoundError" ? "Toto zařízení nemá mikrofon. Odpověď prosím napište." : noMic); return }
   const mime = ["audio/webm;codecs=opus", "audio/mp4", "audio/ogg;codecs=opus"].find(m => MediaRecorder.isTypeSupported(m));
@@ -176,20 +236,21 @@ async function record() {
   catch { stream.getTracks().forEach(t => t.stop()); recIdle(noMic); return }
   recorder.ondataavailable = e => e.data.size && chunks.push(e.data);
   recorder.onstop = () => {
-    clearInterval(timer); stream.getTracks().forEach(t => t.stop()); lock?.release().catch(() => {});
+    const said = ear.stop(); unmeter(); $("liveBox").hidden = true; clearInterval(timer); stream.getTracks().forEach(t => t.stop()); lock?.release().catch(() => {});
     const type = (recorder.mimeType || mime || "audio/webm").split(";")[0], secs = (Date.now() - t0) / 1000; recorder = null;
     const blob = new Blob(chunks, { type }); recIdle();
     if (blob.size < 200) { say("Nahrávka je prázdná. Zkuste to prosím znovu.", "err"); return }
-    setClip(blob, secs);
+    setClip(blob, secs, said);
     if (secs >= MAX_MIN * 60 - 2) say("Nahrávka došla na " + MAX_MIN + " minut a zastavila se. Odešlete ji a pokračujte další.", "ok");
   };
-  recorder.start(3000);
+  recorder.start(3000); $("live").textContent = Speech ? "Přepis se objeví, jak budete mluvit." : ""; $("liveBox").hidden = false; unmeter = meter(stream); ear = listen();
   $("rec").disabled = false; $("rec").classList.add("on"); $("rec").textContent = "Zastavit nahrávání";
   const step = () => { const s = (Date.now() - t0) / 1000; $("recMsg").textContent = "Nahrávám " + mmss(s) + ". Displej nechte zapnutý."; if (s >= MAX_MIN * 60) recorder?.stop() };
   step(); timer = setInterval(step, 1000);
   try { lock = await navigator.wakeLock?.request("screen") } catch {}
 }
-function setClip(blob, secs) {
+function setClip(blob, secs, said = "") {
+  $("tr").value = said; $("trBox").hidden = !said; $("trNo").hidden = !!said;
   clip = { blob, secs, url: URL.createObjectURL(blob) };
   $("play").src = clip.url; $("clipT").textContent = "Vaše nahrávka" + (secs ? " (" + mmss(secs) + ")" : "") + ". Poslechněte si ji, nebo ji rovnou odešlete.";
   $("clip").hidden = false; $("clip").scrollIntoView({ block: "center" });
@@ -197,12 +258,12 @@ function setClip(blob, secs) {
 async function deliver(btn, x, after) {
   const id = Q[at].id; btn.disabled = true; say("Odesílám. Nezavírejte prosím stránku.");
   const ok = await send({ q: id, otazka: Q[at].text, ...x }); btn.disabled = false; after();
-  if (ok) { mark(id); say("✓ Odesláno. Děkujeme!", "ok"); tick() }
+  if (ok) { mark(id); const n = Object.keys(sent).length; say("✓ Odesláno. Děkujeme! " + (n === 1 ? "První vzpomínka je na světě." : "Zodpovězené otázky: " + n + "."), "ok"); tick() }
   else say("Teď se to nepodařilo odeslat. Odpověď je uložená tady v zařízení, zkuste to později tlačítkem dole.", "err");
 }
 
 $("rec").onclick = record;
-$("clipSend").onclick = e => deliver(e.target, { typ: "audio", secs: Math.round(clip.secs || 0), blob: clip.blob }, clearClip);
+$("clipSend").onclick = e => deliver(e.target, { typ: "audio", secs: Math.round(clip.secs || 0), blob: clip.blob, text: $("tr").value.trim() ? "Přepis z prohlížeče:\n" + $("tr").value.trim() : "" }, clearClip);
 $("clipDel").onclick = () => { clearClip(); say("Nahrávka je smazaná.") };
 $("txt").oninput = () => { drafts[Q[at].id] = $("txt").value; save("drafts", drafts); $("txtSend").disabled = !$("txt").value.trim() };
 $("txtSend").onclick = async e => { const id = Q[at].id; await deliver(e.target, { typ: "text", text: $("txt").value.trim() }, () => { delete drafts[id]; save("drafts", drafts); $("txt").value = "" }); $("txtSend").disabled = true };
@@ -221,13 +282,15 @@ $("photo").onchange = async e => { const f = e.target.files[0]; e.target.value =
 $("picSend").onclick = e => deliver(e.target, { typ: "foto", text: $("picT").value.trim(), blob: pic.blob }, clearPic);
 $("picDel").onclick = clearPic;
 $("prev").onclick = () => leaving() || ask(at - 1);
-$("next").onclick = () => { if (leaving()) return; if (at < Q.length - 1) return ask(at + 1);
-  const n = Object.keys(sent).length; show("end"); $("cMsg").textContent = "";
+$("next").onclick = () => { if (leaving()) return; if (at < Q.length - 1) return ask(at + 1); finish() };
+$("stop").onclick = () => leaving() || finish();
+function finish() { const n = Object.keys(sent).length; show("end"); $("cMsg").textContent = "";
   $("endN").textContent = n ? "Počet otázek, na které jste odpověděli: " + n + ". K ostatním se můžete kdykoli vrátit přes stejný odkaz." : "Zatím jste nic neodeslali. K otázkám se můžete kdykoli vrátit přes stejný odkaz." };
 $("all").onclick = () => { if (leaving()) return; let s = ""; $("items").textContent = "";
   Q.forEach((x, i) => { if (x.sekce !== s) { const h = document.createElement("h2"); h.textContent = s = x.sekce; $("items").append(h) }
     const b = document.createElement("button"); b.textContent = x.text; b.className = sent[x.id] ? "done" : ""; b.onclick = () => ask(i); $("items").append(b) }); show("menu") };
 $("back").onclick = $("again").onclick = () => ask(at);
+$("goW").onclick = () => { $("go").click(); if (view === "ask") { $("txt").focus(); $("txt").scrollIntoView({ block: "center" }) } };
 $("go").onclick = () => { const n = $("name").value.trim(); $("nameErr").hidden = !!n; if (!n) return $("name").focus(); save("name", n); ask(Math.min(load("at", 0), Q.length - 1)) };
 $("name").onkeydown = e => e.key === "Enter" && $("go").click();
 $("cSend").onclick = async e => { const c = { strom: $("c1").checked, jmeno: $("c2").checked, sirsi: $("c3").checked }; save("c", c); e.target.disabled = true;
