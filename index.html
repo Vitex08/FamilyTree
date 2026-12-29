@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer">
+<title>Rodinné vzpomínky</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600&family=Yrsa:wght@600&display=swap">
+<style>
+:root{color-scheme:light;--ink:#22112b;--dim:#5f4f67;--rule:#cdbfd3;--acc:#a3123f;--au:#2a1533;--pale:#f6eff8;--ok:#1d6440}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:#fff;color:var(--ink);font:20px/1.5 'Source Sans 3',system-ui,sans-serif}
+h1,h2{font-family:Yrsa,Georgia,serif;font-weight:600;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(38px,8vw,56px)}h2{font-size:clamp(29px,6vw,40px)}
+p{margin:.6em 0}
+.top{background:var(--au);color:#f6edf8}
+.in{max-width:760px;margin:0 auto;padding:20px max(20px,4vw)}
+.hero .in{padding-block:clamp(36px,9vw,72px)}
+.bar{display:flex;gap:14px;align-items:center;justify-content:space-between;padding-block:10px;font-size:18px}
+.line{height:6px;background:#59396a}.line i{display:block;height:100%;background:#ff9aa6}
+button,input,textarea{font:inherit;color:inherit}
+button,.file{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:10px 22px;border:2px solid var(--rule);border-radius:10px;background:#fff;cursor:pointer;text-align:center}
+button:hover,.file:hover{border-color:var(--ink)}button:disabled{opacity:.45;cursor:default}
+.main{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}.main:hover{background:#861034}
+.top button{background:none;border-color:#7b5a8d;min-height:48px;padding:6px 16px}
+:focus-visible,.file:focus-within{outline:4px solid #ffb02e;outline-offset:2px}
+input[type=text],textarea{width:100%;padding:14px;border:2px solid #8f7c99;border-radius:10px;background:#fff}
+textarea{min-height:170px;resize:vertical;display:block}
+label.t{display:block;font-weight:600;margin:22px 0 6px}
+.row{display:flex;flex-wrap:wrap;gap:12px;margin:16px 0}.row>*{flex:1 1 200px}
+.rec{width:100%;min-height:96px;font-size:25px;margin:20px 0 6px}
+.rec::before{content:"";width:22px;height:22px;border-radius:50%;background:#fff}
+.rec.on{background:var(--au);border-color:var(--au)}.rec.on::before{border-radius:3px;background:#ff6b7c}
+.panel{background:var(--pale);border-radius:12px;padding:18px;margin:16px 0}
+audio{width:100%;margin:6px 0}
+.dim{color:var(--dim);font-size:18px}.err{color:var(--acc);font-weight:600}.ok{color:var(--ok);font-weight:600}
+.panel img{max-width:100%;max-height:260px;border-radius:6px;display:block}
+.list button{width:100%;justify-content:flex-start;text-align:left;margin:5px 0;font-size:18px}
+.list h2{font-size:27px;margin:26px 0 6px}.done::after{content:"✓ odesláno";color:var(--ok);font-weight:600;margin-left:auto;white-space:nowrap}
+.chk{display:flex;gap:14px;align-items:flex-start;padding:12px 0;cursor:pointer}.chk input{width:28px;height:28px;flex:none;margin:1px 0;accent-color:var(--acc)}
+.file input{position:absolute;opacity:0;width:1px;height:1px}
+.demo{background:#ffe7a3;color:#332400;padding:10px 20px;text-align:center;font-size:17px}
+</style></head><body>
+<div id="demo" class="demo" hidden>Ukázka. Nic se nikam neodesílá.</div>
+<div id="wait" class="in"><p>Načítám otázky…</p></div>
+
+<main id="start" hidden>
+ <div class="top hero"><div class="in"><h1>Rodinné vzpomínky</h1>
+ <p>Vít sestavuje rodokmen. K jménům a datům chybí to nejcennější: co si pamatujete vy.</p></div></div>
+ <div class="in">
+ <p>U každé otázky můžete odpověď <b>namluvit</b>, nebo <b>napsat</b>. Vynechte, co chcete, a kdykoli se vraťte. Jistí si být nemusíte, stačí „myslím“ nebo „říkala to babička“.</p>
+ <label class="t" for="name">Jak se jmenujete?</label><input type="text" id="name" maxlength="80" autocomplete="name">
+ <p id="nameErr" class="err" role="alert" hidden>Napište prosím své jméno, ať Vít ví, čí vzpomínka to je.</p>
+ <button class="main" id="go" style="width:100%;margin-top:18px">Začít</button>
+ <p class="dim">Odpovědi dostane jen Vít. Ostatní příbuzní je na této stránce neuvidí. Uloží se na Vítův Disk Google a do e-mailu a s přepisem a tříděním pomáhá umělá inteligence Claude. Co se smí objevit v rodokmenu, určíte na konci. Bez vašeho svolení se tam nedostane nic.</p>
+ </div></main>
+
+<main id="ask" hidden>
+ <div class="top"><div class="in bar"><span id="pos"></span><button id="all">Všechny otázky</button></div><div class="line"><i id="prog"></i></div></div>
+ <div class="in">
+ <p class="dim" id="sec"></p><h2 id="q" tabindex="-1"></h2>
+ <p id="sent" class="ok" hidden>✓ Odpověď už Vít má. Můžete přidat další.</p>
+ <button class="main rec" id="rec">Namluvit odpověď</button>
+ <p id="recMsg" class="dim" role="status">Klepněte a mluvte. Až skončíte, klepněte znovu.</p>
+ <div id="clip" class="panel" hidden><b id="clipT"></b><audio id="play" controls></audio>
+  <div class="row"><button class="main" id="clipSend">Odeslat nahrávku</button><button id="clipDel">Smazat</button></div></div>
+ <label class="t" for="txt">Nebo odpověď napište</label><textarea id="txt" maxlength="20000"></textarea>
+ <button class="main" id="txtSend" style="width:100%;margin-top:12px" disabled>Odeslat text</button>
+ <div class="row"><label class="file">Přidat fotku<input type="file" id="photo" accept="image/*"></label>
+ <label class="file">Vložit hotovou nahrávku<input type="file" id="audio" accept="audio/*,.m4a,.mp3,.wav,.ogg,.opus,.amr"></label></div>
+ <div id="pic" class="panel" hidden><img id="picI" alt="Vybraná fotka"><label class="t" for="picT">Kdo nebo co je na fotce?</label><input type="text" id="picT" maxlength="500">
+  <div class="row"><button class="main" id="picSend">Odeslat fotku</button><button id="picDel">Nechat být</button></div></div>
+ <p id="msg" role="status"></p>
+ <div class="row"><button id="prev">Zpět</button><button id="next">Další otázka</button></div>
+ </div></main>
+
+<main id="menu" hidden><div class="top"><div class="in bar"><span>Všechny otázky</span><button id="back">Zpět</button></div></div>
+ <div class="in list"><div id="items"></div></div></main>
+
+<main id="end" hidden><div class="top"><div class="in"><h2>Děkujeme</h2><p id="endN"></p></div></div>
+ <div class="in"><p>Ještě prosím zaškrtněte, co se vzpomínkami smíme udělat. Co nezaškrtnete, to neuděláme.</p>
+ <label class="chk"><input type="checkbox" id="c1"><span>Moje vzpomínky smí být v rodinném stromu.</span></label>
+ <label class="chk"><input type="checkbox" id="c2"><span>Smí u nich být moje jméno.</span></label>
+ <label class="chk"><input type="checkbox" id="c3"><span>Smí se ukazovat příbuzným mimo nejbližší rodinu.</span></label>
+ <button class="main" id="cSend" style="width:100%;margin-top:12px">Odeslat souhlas</button><p id="cMsg" role="status"></p>
+ <div class="row"><button id="again">Vrátit se k otázkám</button></div></div></main>
+
+<div id="queue" class="in" hidden><div class="panel"><b id="qT"></b><p class="dim">Zůstávají uložené v tomto telefonu nebo počítači, takže o ně nepřijdete.</p><button class="main" id="qSend">Zkusit odeslat znovu</button></div></div>
+
+<script>
+{
+// Adresa webové aplikace Google Apps Script (končí na /exec).
+const API = "https://script.google.com/macros/s/AKfycbz3UWSatV70TTY1X2HDsTCZbG9Lxm9T9bSomaohQcv8ZthGNh8K253ddPtJSywVrTZ43g/exec";
+const DEMO = window.ROZHOVOR_DEMO || null;
+const MAX_MIN = 20, MAX_BYTES = 20 * 1024 * 1024;
+const $ = i => document.getElementById(i);
+const key = (location.hash.match(/k=([\w-]+)/) || [])[1] || "";
+const mem = {};
+const load = (k, d) => { try { return JSON.parse(localStorage.getItem("rv:" + k)) ?? d } catch { return mem[k] ?? d } };
+const save = (k, v) => { mem[k] = v; try { localStorage.setItem("rv:" + k, JSON.stringify(v)) } catch {} };
+let Q = [], at = 0, view = "", clip = null, pic = null, recorder = null, busy = false;
+const sent = load("sent", {}), drafts = load("drafts", {});
+
+// Neodeslané odpovědi drží prohlížeč (IndexedDB), dokud je server nepotvrdí.
+const store = new Map();
+const dbp = new Promise(r => { try { const o = indexedDB.open("rozhovor", 1);
+  o.onupgradeneeded = () => o.result.createObjectStore("q", { keyPath: "id" });
+  o.onsuccess = () => r(o.result); o.onerror = o.onblocked = () => r(null) } catch { r(null) } });
+const tx = async (mode, f) => { const d = await dbp; if (!d) return null;
+  return new Promise(r => { try { const t = d.transaction("q", mode), q = f(t.objectStore("q")); t.oncomplete = () => r(q.result); t.onerror = t.onabort = () => r(null) } catch { r(null) } }) };
+const put = async x => { store.set(x.id, x); await tx("readwrite", s => s.put(x)) };
+const drop = async id => { store.delete(id); await tx("readwrite", s => s.delete(id)) };
+
+const b64 = blob => new Promise((ok, no) => { const f = new FileReader(); f.onload = () => ok(f.result.split(",")[1] || ""); f.onerror = () => no(f.error); f.readAsDataURL(blob) });
+const uid = () => [...crypto.getRandomValues(new Uint8Array(16))].map(x => x.toString(16).padStart(2, "0")).join("");
+
+async function post(x) {
+  const { blob, ...rest } = x;
+  if (DEMO) { await new Promise(r => setTimeout(r, 500)); return }
+  const body = JSON.stringify({ ...rest, k: key, data: blob ? await b64(blob) : "", mime: blob ? blob.type : "" });
+  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 180000);
+  try {
+    // text/plain: bez předběžného dotazu CORS, který Apps Script neumí.
+    const r = await fetch(API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body, signal: ctl.signal });
+    const j = await r.json(); if (!j.ok) throw Error(j.error || "server");
+  } finally { clearTimeout(t) }
+}
+async function send(x) {
+  x = { id: uid(), name: load("name", ""), at: new Date().toISOString(), ...x };
+  await put(x);
+  try { await post(x); await drop(x.id); return true } catch (e) { console.warn(e); return false } finally { queue() }
+}
+function queue() {
+  const n = store.size; $("queue").hidden = !n || busy;
+  $("qT").textContent = n === 1 ? "Jedna odpověď se zatím neodeslala." : "Neodeslaných odpovědí: " + n + ".";
+}
+async function flush() {
+  if (busy) return; busy = true; $("qSend").disabled = true;
+  for (const x of [...store.values()]) { try { await post(x); await drop(x.id); if (x.q) mark(x.q) } catch (e) { console.warn(e) } }
+  busy = false; $("qSend").disabled = false; queue(); if (view === "ask") tick();
+}
+function mark(id) { sent[id] = (sent[id] || 0) + 1; save("sent", sent) }
+function tick() { $("sent").hidden = !sent[Q[at].id] }
+
+function show(v) { view = v; for (const s of ["wait", "start", "ask", "menu", "end"]) $(s).hidden = s !== v; scrollTo(0, 0) }
+function say(t, cls = "") { $("msg").textContent = t; $("msg").className = cls }
+function clearClip() { if (clip) URL.revokeObjectURL(clip.url); clip = null; $("clip").hidden = true; $("play").removeAttribute("src") }
+function clearPic() { if (pic) URL.revokeObjectURL(pic.url); pic = null; $("pic").hidden = true; $("picT").value = "" }
+// Rozdělanou nahrávku nebo fotku neztratíme mlčky: před odchodem z otázky se odešle až po dotazu.
+function leaving() {
+  if (recorder) { say("Nejdřív prosím ukončete nahrávání.", "err"); return true }
+  if (clip || pic) { say("Nahoře čeká neodeslaná " + (clip ? "nahrávka" : "fotka") + ". Odešlete ji, nebo ji smažte.", "err"); (clip ? $("clip") : $("pic")).scrollIntoView({ block: "center" }); return true }
+  return false;
+}
+function ask(i) {
+  at = i; save("at", i); const x = Q[i]; show("ask");
+  $("pos").textContent = "Otázka " + (i + 1) + " z " + Q.length; $("prog").style.width = (i + 1) / Q.length * 100 + "%";
+  $("sec").textContent = x.sekce + (x.pozn ? ". " + x.pozn : ""); $("q").textContent = x.text;
+  $("txt").value = drafts[x.id] || ""; $("txtSend").disabled = !$("txt").value.trim();
+  $("prev").disabled = !i; $("next").textContent = i === Q.length - 1 ? "Dokončit" : "Další otázka";
+  say(""); recIdle(); tick(); $("q").focus({ preventScroll: true });
+}
+function recIdle(t) { $("rec").classList.remove("on"); $("rec").textContent = "Namluvit odpověď"; $("rec").disabled = false; $("recMsg").textContent = t || "Klepněte a mluvte. Až skončíte, klepněte znovu." }
+const mmss = s => Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0");
+const noMic = "Mikrofon tu nejde zapnout. Povolte ho prosím v prohlížeči, nebo odkaz otevřete přímo v Chromu či Safari (z Messengeru a WhatsAppu to často nejde). Odpověď můžete také napsat.";
+
+async function record() {
+  if (recorder) { recorder.stop(); return }
+  if (clip) { say("Nejdřív odešlete nebo smažte předchozí nahrávku.", "err"); return }
+  if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) { recIdle(noMic); return }
+  $("rec").disabled = true; $("recMsg").textContent = "Zapínám mikrofon. Pokud se telefon zeptá, povolte ho."; say("");
+  let stream, lock, timer;
+  try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }) }
+  catch (e) { recIdle(e.name === "NotFoundError" ? "Toto zařízení nemá mikrofon. Odpověď prosím napište." : noMic); return }
+  const mime = ["audio/webm;codecs=opus", "audio/mp4", "audio/ogg;codecs=opus"].find(m => MediaRecorder.isTypeSupported(m));
+  const chunks = [], t0 = Date.now();
+  try { recorder = new MediaRecorder(stream, { ...(mime ? { mimeType: mime } : {}), audioBitsPerSecond: 48000 }) }
+  catch { stream.getTracks().forEach(t => t.stop()); recIdle(noMic); return }
+  recorder.ondataavailable = e => e.data.size && chunks.push(e.data);
+  recorder.onstop = () => {
+    clearInterval(timer); stream.getTracks().forEach(t => t.stop()); lock?.release().catch(() => {});
+    const type = (recorder.mimeType || mime || "audio/webm").split(";")[0], secs = (Date.now() - t0) / 1000; recorder = null;
+    const blob = new Blob(chunks, { type }); recIdle();
+    if (blob.size < 200) { say("Nahrávka je prázdná. Zkuste to prosím znovu.", "err"); return }
+    setClip(blob, secs);
+    if (secs >= MAX_MIN * 60 - 2) say("Nahrávka došla na " + MAX_MIN + " minut a zastavila se. Odešlete ji a pokračujte další.", "ok");
+  };
+  recorder.start(3000);
+  $("rec").disabled = false; $("rec").classList.add("on"); $("rec").textContent = "Zastavit nahrávání";
+  const step = () => { const s = (Date.now() - t0) / 1000; $("recMsg").textContent = "Nahrávám " + mmss(s) + ". Displej nechte zapnutý."; if (s >= MAX_MIN * 60) recorder?.stop() };
+  step(); timer = setInterval(step, 1000);
+  try { lock = await navigator.wakeLock?.request("screen") } catch {}
+}
+function setClip(blob, secs) {
+  clip = { blob, secs, url: URL.createObjectURL(blob) };
+  $("play").src = clip.url; $("clipT").textContent = "Vaše nahrávka" + (secs ? " (" + mmss(secs) + ")" : "") + ". Poslechněte si ji, nebo ji rovnou odešlete.";
+  $("clip").hidden = false; $("clip").scrollIntoView({ block: "center" });
+}
+async function deliver(btn, x, after) {
+  const id = Q[at].id; btn.disabled = true; say("Odesílám. Nezavírejte prosím stránku.");
+  const ok = await send({ q: id, otazka: Q[at].text, ...x }); btn.disabled = false; after();
+  if (ok) { mark(id); say("✓ Odesláno. Děkujeme!", "ok"); tick() }
+  else say("Teď se to nepodařilo odeslat. Odpověď je uložená tady v zařízení, zkuste to později tlačítkem dole.", "err");
+}
+
+$("rec").onclick = record;
+$("clipSend").onclick = e => deliver(e.target, { typ: "audio", secs: Math.round(clip.secs || 0), blob: clip.blob }, clearClip);
+$("clipDel").onclick = () => { clearClip(); say("Nahrávka je smazaná.") };
+$("txt").oninput = () => { drafts[Q[at].id] = $("txt").value; save("drafts", drafts); $("txtSend").disabled = !$("txt").value.trim() };
+$("txtSend").onclick = async e => { const id = Q[at].id; await deliver(e.target, { typ: "text", text: $("txt").value.trim() }, () => { delete drafts[id]; save("drafts", drafts); $("txt").value = "" }); $("txtSend").disabled = true };
+$("audio").onchange = e => { const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+  if (clip || recorder) { say("Nejdřív odešlete nebo smažte předchozí nahrávku.", "err"); return }
+  if (f.size > MAX_BYTES) { say("Soubor je moc velký (nejvýš 20 MB). Pošlete ho prosím Vítovi jinak.", "err"); return }
+  const ext = f.name.split(".").pop().toLowerCase(), types = { m4a: "audio/mp4", mp3: "audio/mpeg", wav: "audio/wav", ogg: "audio/ogg", opus: "audio/ogg", amr: "audio/amr" };
+  setClip(new Blob([f], { type: f.type.startsWith("audio/") ? f.type.split(";")[0] : types[ext] || "audio/mp4" }), 0) };
+$("photo").onchange = async e => { const f = e.target.files[0]; e.target.value = ""; if (!f) return; say("");
+  try { const im = new Image(), u = URL.createObjectURL(f); im.src = u; await im.decode();
+    const s = Math.min(1, 3000 / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement("canvas");
+    c.width = im.naturalWidth * s; c.height = im.naturalHeight * s; c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u);
+    const blob = await new Promise(r => c.toBlob(r, "image/jpeg", .9)); clearPic(); pic = { blob, url: URL.createObjectURL(blob) };
+    $("picI").src = pic.url; $("pic").hidden = false; $("pic").scrollIntoView({ block: "center" });
+  } catch { say("Tuhle fotku se nepodařilo otevřít. Zkuste prosím jinou, nejlépe ve formátu JPG.", "err") } };
+$("picSend").onclick = e => deliver(e.target, { typ: "foto", text: $("picT").value.trim(), blob: pic.blob }, clearPic);
+$("picDel").onclick = clearPic;
+$("prev").onclick = () => leaving() || ask(at - 1);
+$("next").onclick = () => { if (leaving()) return; if (at < Q.length - 1) return ask(at + 1);
+  const n = Object.keys(sent).length; show("end"); $("cMsg").textContent = "";
+  $("endN").textContent = n ? "Počet otázek, na které jste odpověděli: " + n + ". K ostatním se můžete kdykoli vrátit přes stejný odkaz." : "Zatím jste nic neodeslali. K otázkám se můžete kdykoli vrátit přes stejný odkaz." };
+$("all").onclick = () => { if (leaving()) return; let s = ""; $("items").textContent = "";
+  Q.forEach((x, i) => { if (x.sekce !== s) { const h = document.createElement("h2"); h.textContent = s = x.sekce; $("items").append(h) }
+    const b = document.createElement("button"); b.textContent = x.text; b.className = sent[x.id] ? "done" : ""; b.onclick = () => ask(i); $("items").append(b) }); show("menu") };
+$("back").onclick = $("again").onclick = () => ask(at);
+$("go").onclick = () => { const n = $("name").value.trim(); $("nameErr").hidden = !!n; if (!n) return $("name").focus(); save("name", n); ask(Math.min(load("at", 0), Q.length - 1)) };
+$("name").onkeydown = e => e.key === "Enter" && $("go").click();
+$("cSend").onclick = async e => { const c = { strom: $("c1").checked, jmeno: $("c2").checked, sirsi: $("c3").checked }; save("c", c); e.target.disabled = true;
+  const ok = await send({ typ: "souhlas", souhlas: c }); e.target.disabled = false;
+  $("cMsg").className = ok ? "ok" : "err"; $("cMsg").textContent = ok ? "✓ Odesláno. Kdykoli to můžete změnit a odeslat znovu." : "Teď se to nepodařilo odeslat. Zkuste to později tlačítkem dole." };
+$("qSend").onclick = flush; addEventListener("online", flush);
+addEventListener("beforeunload", e => { if (recorder || clip || pic) e.preventDefault() });
+
+(async () => {
+  $("demo").hidden = !DEMO; show("wait");
+  try {
+    let j = DEMO; if (!j) { j = await (await fetch(API + "?k=" + encodeURIComponent(key))).json(); if (!j.ok) throw Error(j.error) }
+    Q = j.otazky; $("name").value = load("name", ""); const c = load("c", {}); $("c1").checked = !!c.strom; $("c2").checked = !!c.jmeno; $("c3").checked = !!c.sirsi; show("start");
+  } catch (e) { console.warn(e); $("wait").textContent = "";
+    const p = document.createElement("p"); p.textContent = e.message === "klic" ? "Odkaz není úplný. Otevřete prosím přesně ten, který vám Vít poslal." : "Otázky se nepodařilo načíst. Zkontrolujte připojení a zkuste stránku otevřít znovu."; $("wait").append(p) }
+  for (const x of await tx("readonly", s => s.getAll()) || []) store.set(x.id, x);
+  if (store.size && Q.length) flush(); else queue();
+})();
+}
+</script></body></html>
